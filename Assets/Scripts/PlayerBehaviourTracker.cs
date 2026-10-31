@@ -16,16 +16,23 @@ public class PlayerBehaviourTracker : MonoBehaviour
     private float movementTime;
     private int directionChanges;
 
+    private int jumpCount;
+    private float airborneTime;
+    private bool wasGrounded;
+
     private Vector3 lastPosition;
     private Vector3 lastInputDirection;
 
     private float sampleTimer;
 
     private List<PositionSample> positionSamples = new List<PositionSample>();
+    private CharacterController controller;
 
     void Start()
     {
         lastPosition = transform.position;
+        controller = GetComponent<CharacterController>();
+        wasGrounded = controller.isGrounded;
     }
 
     
@@ -33,7 +40,7 @@ public class PlayerBehaviourTracker : MonoBehaviour
     {
         float deltaTime = Time.deltaTime;
 
-        // Horizontal displacement
+        // Calculate horizontal displacement
         Vector3 displacement = transform.position - lastPosition;
         displacement.y = 0f;
 
@@ -77,6 +84,21 @@ public class PlayerBehaviourTracker : MonoBehaviour
 
             sampleTimer = 0f;
         }
+
+        // Track player jumps
+        bool isGrounded = controller.isGrounded;
+
+        if(wasGrounded && !isGrounded)
+        {
+            jumpCount++;
+        }
+
+        if(!isGrounded)
+        {
+            airborneTime += Time.deltaTime;
+        }
+
+        wasGrounded = isGrounded;
     }
 
     private void OnDisable()
@@ -86,5 +108,7 @@ public class PlayerBehaviourTracker : MonoBehaviour
         Debug.Log($"Movement time: {movementTime:F2} seconds");
         Debug.Log($"Direction changes: {directionChanges}");
         Debug.Log($"Position samples: {positionSamples.Count}");
+        Debug.Log($"Jump count: {jumpCount}");
+        Debug.Log($"Airborne time: {airborneTime:F2} seconds");
     }
 }
