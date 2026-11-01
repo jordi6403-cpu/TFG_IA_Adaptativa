@@ -10,7 +10,17 @@ public class EnemyDecisionController : MonoBehaviour
         Alert
     }
 
+    private enum EnemyTacticalDecision
+    {
+        None,
+        Normal,
+        AntiJump
+    }
+
     private EnemyState currentState;
+    private EnemyTacticalDecision currentDecision;
+
+    [SerializeField] private int jumpThreshold = 3;
 
     void Awake()
     {
@@ -22,11 +32,28 @@ public class EnemyDecisionController : MonoBehaviour
         if(enemyDetector.PlayerDetected)
         {
             ChangeState(EnemyState.Alert);
+            EvaluateTacticalDecision();
         }
         else
         {
             ChangeState(EnemyState.Idle);
         }
+    }
+
+    private void EvaluateTacticalDecision()
+    {
+        EnemyTacticalDecision newDecision;
+
+        if (enemyDetector.PlayerJumpCount >= jumpThreshold)
+        {
+            newDecision = EnemyTacticalDecision.AntiJump;
+        }
+        else
+        {
+            newDecision = EnemyTacticalDecision.Normal;
+        }
+
+        ChangeTacticalDecision(newDecision);
     }
 
     private void ChangeState(EnemyState newState)
@@ -39,5 +66,17 @@ public class EnemyDecisionController : MonoBehaviour
         currentState = newState;
 
         Debug.Log($"Enemy state: {currentState}");
+    }
+
+    private void ChangeTacticalDecision(EnemyTacticalDecision newDecision)
+    {
+        if(currentDecision == newDecision)
+        {
+            return;
+        }
+
+        currentDecision = newDecision;
+
+        Debug.Log($"Enemy tactical decision: {currentDecision}");
     }
 }
