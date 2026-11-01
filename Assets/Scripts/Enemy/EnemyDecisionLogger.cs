@@ -48,8 +48,6 @@ public class EnemyDecisionLogger : MonoBehaviour
             return;
         }
 
-        dataExported = true;
-
         string folderPath = Path.Combine(Application.dataPath, "Data", "Enemy");
         Directory.CreateDirectory(folderPath);
 
@@ -75,12 +73,13 @@ public class EnemyDecisionLogger : MonoBehaviour
         try
         {
             File.WriteAllText(filePath, csv.ToString());
+            dataExported = true;
 
             Debug.Log($"Enemy decisions exported: {filePath}");
         }
         catch (Exception e)
         {
-            Debug.Log($"Error exporting enemy decisions: {e.Message}");
+            Debug.LogError($"Error exporting enemy decisions: {e.Message}");
         }
     }
 }

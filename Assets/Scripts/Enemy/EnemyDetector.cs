@@ -14,12 +14,6 @@ public class EnemyDetector : MonoBehaviour
     public float PlayerDistance => playerDistance;
     public Vector3 PlayerPosition => player.position;
 
-    public float PlayerTotalDistance => playerTracker.TotalDistance;
-    public float PlayerMovementTime => playerTracker.MovementTime;
-    public int PlayerDirectionChanges => playerTracker.DirectionChanges;
-    public int PlayerJumpCount => playerTracker.JumpCount;
-    public float PlayerAirborneTime => playerTracker.AirborneTime;
-
     void Start()
     {
         playerTracker = player.GetComponent<PlayerBehaviourTracker>();

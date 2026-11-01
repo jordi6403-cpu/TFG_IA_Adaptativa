@@ -40,7 +40,7 @@ public class PlayerBehaviourTracker : MonoBehaviour
     public float AirborneTime => airborneTime;
     public IReadOnlyList<PositionSample> PositionSamples => positionSamples;
 
-    void Start()
+    void Awake()
     {
         lastPosition = transform.position;
         controller = GetComponent<CharacterController>();
@@ -125,7 +125,7 @@ public class PlayerBehaviourTracker : MonoBehaviour
 
         if(!isGrounded)
         {
-            airborneTime += Time.deltaTime;
+            airborneTime += deltaTime;
         }
 
         wasGrounded = isGrounded;

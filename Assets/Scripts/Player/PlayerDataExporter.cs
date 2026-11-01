@@ -73,7 +73,7 @@ public class PlayerDataExporter : MonoBehaviour
         }
         catch (Exception e)
         {
-            Debug.Log($"Error exporting player data: {e.Message}");
+            Debug.LogError($"Error exporting player data: {e.Message}");
         }
     }
 
