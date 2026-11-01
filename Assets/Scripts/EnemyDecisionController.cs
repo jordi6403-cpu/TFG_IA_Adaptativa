@@ -15,7 +15,8 @@ public class EnemyDecisionController : MonoBehaviour
     {
         None,
         Normal,
-        AntiJump
+        AntiJump,
+        TrackMovement
     }
 
     public enum AIConfiguration
@@ -64,6 +65,10 @@ public class EnemyDecisionController : MonoBehaviour
             if (playerData.JumpCount >= jumpThreshold)
             {
                 newDecision = EnemyTacticalDecision.AntiJump;
+            }
+            else if(playerData.DirectionChanges >= 3)
+            {
+                newDecision = EnemyTacticalDecision.TrackMovement;
             }
             else
             {
