@@ -3,6 +3,7 @@ using UnityEngine;
 public class EnemyDecisionController : MonoBehaviour
 {
     private EnemyDetector enemyDetector;
+    private EnemyDecisionLogger decisionLogger;
 
     private enum EnemyState
     {
@@ -32,6 +33,7 @@ public class EnemyDecisionController : MonoBehaviour
     void Awake()
     {
         enemyDetector = GetComponent<EnemyDetector>();
+        decisionLogger = GetComponent<EnemyDecisionLogger>();
     }
 
     void Update()
@@ -92,6 +94,11 @@ public class EnemyDecisionController : MonoBehaviour
         }
 
         currentDecision = newDecision;
+
+        if(decisionLogger != null)
+        {
+            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), enemyDetector.PlayerJumpCount);
+        }
 
         Debug.Log($"Enemy tactical decision: {currentDecision}");
     }

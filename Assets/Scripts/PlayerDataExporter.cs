@@ -29,7 +29,7 @@ public class PlayerDataExporter : MonoBehaviour
 
         dataExported = true;
 
-        string folderPath = Path.Combine(Application.dataPath, "Data");
+        string folderPath = Path.Combine(Application.dataPath, "Data", "Player");
         Directory.CreateDirectory(folderPath);
 
         string sessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss");
