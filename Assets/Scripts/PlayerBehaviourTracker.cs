@@ -22,11 +22,23 @@ public class PlayerBehaviourTracker : MonoBehaviour
 
     private Vector3 lastPosition;
     private Vector3 lastInputDirection;
+    private Vector3 pendingDirection;
+    private float directionChangeTimer;
+
+    [SerializeField] private float directionStabilityTime = 0.15f;
+    [SerializeField] private float minDirectionChangeAngle = 60f;
 
     private float sampleTimer;
 
-    private List<PositionSample> positionSamples = new List<PositionSample>();
     private CharacterController controller;
+    private List<PositionSample> positionSamples = new List<PositionSample>();
+
+    public float TotalDistance => totalDistance;
+    public float MovementTime => movementTime;
+    public int DirectionChanges => directionChanges;
+    public int JumpCount => jumpCount;
+    public float AirborneTime => airborneTime;
+    public IReadOnlyList<PositionSample> PositionSamples => positionSamples;
 
     void Start()
     {
@@ -35,7 +47,6 @@ public class PlayerBehaviourTracker : MonoBehaviour
         wasGrounded = controller.isGrounded;
     }
 
-    
     void Update()
     {
         float deltaTime = Time.deltaTime;
@@ -62,12 +73,31 @@ public class PlayerBehaviourTracker : MonoBehaviour
 
         if (currentInputDirection != Vector3.zero)
         {
-            if (lastInputDirection != Vector3.zero && Vector3.Dot(lastInputDirection, currentInputDirection) < 0.999f)
+            if (pendingDirection == Vector3.zero || Vector3.Dot(pendingDirection, currentInputDirection) < 0.999f)
             {
-                directionChanges++;
+                pendingDirection = currentInputDirection;
+                directionChangeTimer = 0f;
             }
+            else
+            {
+                directionChangeTimer += deltaTime;
 
-            lastInputDirection = currentInputDirection;
+                if(directionChangeTimer >= directionStabilityTime)
+                {
+                    if (lastInputDirection != Vector3.zero && Vector3.Dot(lastInputDirection, pendingDirection) < Mathf.Cos(minDirectionChangeAngle * Mathf.Deg2Rad))
+                    {
+                        directionChanges++;
+                    }
+
+                    lastInputDirection = pendingDirection;
+                    directionChangeTimer = 0f;
+                }
+            }
+        }
+        else
+        {
+            pendingDirection = Vector3.zero;
+            directionChangeTimer = 0f;
         }
 
         // Record player position

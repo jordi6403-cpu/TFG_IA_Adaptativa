@@ -11,12 +11,12 @@ public class PlayerController : MonoBehaviour
     private float verticalVelocity;
     private bool canJump = true;
 
-    private void Awake()
+    void Awake()
     {
         controller = GetComponent<CharacterController>();
     }
 
-    private void Update()
+    void Update()
     {
         // Movement WASD
         float horizontal = Input.GetAxisRaw("Horizontal");
