@@ -379,6 +379,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBehaviourTracker
   sampleInterval: 0.5
+  directionStabilityTime: 0.15
+  minDirectionChangeAngle: 60
 --- !u!114 &219679456
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -592,6 +594,7 @@ GameObject:
   - component: {fileID: 2088744933}
   - component: {fileID: 2088744932}
   - component: {fileID: 2088744931}
+  - component: {fileID: 2088744935}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -694,6 +697,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2088744935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2088744930}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f5984b0b9b44114caa6074a13f28493, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDetector
+  player: {fileID: 219679452}
+  detectionRange: 5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
