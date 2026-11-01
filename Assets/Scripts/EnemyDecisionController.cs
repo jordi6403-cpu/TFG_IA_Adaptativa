@@ -97,7 +97,9 @@ public class EnemyDecisionController : MonoBehaviour
 
         if(decisionLogger != null)
         {
-            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), enemyDetector.PlayerJumpCount);
+            PlayerBehaviourData playerData = enemyDetector.GetPlayerBehaviourData();
+
+            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), playerData);
         }
 
         Debug.Log($"Enemy tactical decision: {currentDecision}");

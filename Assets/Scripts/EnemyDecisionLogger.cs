@@ -13,19 +13,23 @@ public class EnemyDecisionLogger : MonoBehaviour
         public string configuration;
         public string decision;
         public int playerJumpCount;
+        public int playerDirectionChanges;
+        public float playerAirborneTime;
     }
 
     private List<DecisionRecord> decisionRecords = new List<DecisionRecord>();
     private bool dataExported;
 
-    public void RecordDecision(string configuration, string decision, int playerJumpCount)
+    public void RecordDecision(string configuration, string decision, PlayerBehaviourData playerData)
     {
         DecisionRecord record = new DecisionRecord();
 
         record.timestamp = Time.time;
         record.configuration = configuration;
         record.decision = decision;
-        record.playerJumpCount = playerJumpCount;
+        record.playerJumpCount = playerData.JumpCount;
+        record.playerDirectionChanges = playerData.DirectionChanges;
+        record.playerAirborneTime = playerData.AirborneTime;
 
         decisionRecords.Add(record);
 
@@ -56,14 +60,16 @@ public class EnemyDecisionLogger : MonoBehaviour
 
         // Export session decisions
         StringBuilder csv = new StringBuilder();
-        csv.AppendLine("Timestamp,Configuration,Decision,PlayerJumpCount");
+        csv.AppendLine("Timestamp,Configuration,Decision,PlayerJumpCount,PlayerDirectionChanges,PlayerAirborneTime");
 
         foreach (DecisionRecord record in decisionRecords)
         {
             csv.AppendLine($"{record.timestamp.ToString("F2", culture)}," +
                            $"{record.configuration}," +
                            $"{record.decision}," +
-                           $"{record.playerJumpCount}");
+                           $"{record.playerJumpCount}," +
+                           $"{record.playerDirectionChanges}," +
+                           $"{record.playerAirborneTime.ToString("F2", culture)}");
         }
 
         try
