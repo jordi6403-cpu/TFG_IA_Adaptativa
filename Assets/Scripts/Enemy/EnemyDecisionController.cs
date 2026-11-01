@@ -28,6 +28,10 @@ public class EnemyDecisionController : MonoBehaviour
     private EnemyState currentState;
     private EnemyTacticalDecision currentDecision;
 
+    public string CurrentEnemyState => currentState.ToString();
+    public string CurrentTacticalDecision => currentDecision.ToString();
+    public AIConfiguration CurrentConfiguration => aiConfiguration;
+
     [SerializeField] private AIConfiguration aiConfiguration = AIConfiguration.Adaptive;
     [SerializeField] private int jumpThreshold = 3;
 
