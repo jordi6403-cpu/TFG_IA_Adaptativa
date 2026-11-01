@@ -51,4 +51,9 @@ public class EnemyDetector : MonoBehaviour
             Debug.Log("Player lost");
         }
     }
+
+    public PlayerBehaviourData GetPlayerBehaviourData()
+    {
+        return playerTracker.GetBehaviourData();
+    }
 }

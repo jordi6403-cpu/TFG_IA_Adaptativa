@@ -131,6 +131,11 @@ public class PlayerBehaviourTracker : MonoBehaviour
         wasGrounded = isGrounded;
     }
 
+    public PlayerBehaviourData GetBehaviourData()
+    {
+        return new PlayerBehaviourData(totalDistance, movementTime, directionChanges, jumpCount, airborneTime, positionSamples.Count);
+    }
+
     private void OnDisable()
     {
         Debug.Log("PLAYER BEHAVIOUR REPORT");

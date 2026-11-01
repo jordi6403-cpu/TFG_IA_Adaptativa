@@ -17,9 +17,16 @@ public class EnemyDecisionController : MonoBehaviour
         AntiJump
     }
 
+    public enum AIConfiguration
+    {
+        Baseline,
+        Adaptive
+    }
+
     private EnemyState currentState;
     private EnemyTacticalDecision currentDecision;
 
+    [SerializeField] private AIConfiguration aiConfiguration = AIConfiguration.Adaptive;
     [SerializeField] private int jumpThreshold = 3;
 
     void Awake()
@@ -44,13 +51,22 @@ public class EnemyDecisionController : MonoBehaviour
     {
         EnemyTacticalDecision newDecision;
 
-        if (enemyDetector.PlayerJumpCount >= jumpThreshold)
+        if(aiConfiguration == AIConfiguration.Baseline)
         {
-            newDecision = EnemyTacticalDecision.AntiJump;
+            newDecision = EnemyTacticalDecision.Normal;
         }
         else
         {
-            newDecision = EnemyTacticalDecision.Normal;
+            PlayerBehaviourData playerData = enemyDetector.GetPlayerBehaviourData();
+
+            if (playerData.JumpCount >= jumpThreshold)
+            {
+                newDecision = EnemyTacticalDecision.AntiJump;
+            }
+            else
+            {
+                newDecision = EnemyTacticalDecision.Normal;
+            }
         }
 
         ChangeTacticalDecision(newDecision);
