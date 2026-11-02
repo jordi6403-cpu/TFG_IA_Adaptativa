@@ -15,22 +15,28 @@ public class PlayerBehaviourTracker : MonoBehaviour
     private float totalDistance;
     private float movementTime;
     private int directionChanges;
-
     private int jumpCount;
     private float airborneTime;
     private bool wasGrounded;
 
     private Vector3 lastPosition;
-    private Vector3 lastInputDirection;
-    private Vector3 pendingDirection;
-    private float directionChangeTimer;
-
-    [SerializeField] private float directionStabilityTime = 0.15f;
-    [SerializeField] private float minDirectionChangeAngle = 60f;
-
-    private float sampleTimer;
-
+    private Vector3 lastSamplePosition;
     private CharacterController controller;
+
+    [SerializeField] private float directionSampleInterval = 0.15f;
+    [SerializeField] private float minDirectionChangeAngle = 60f;
+    [SerializeField] private float minDirectionSampleDistance = 0.05f;
+    [SerializeField] private float maxCandidateAngle = 30f;
+
+    private Vector3 referenceDirection;
+    private Vector3 candidateDirection;
+    private int candidateSamples;
+
+    private const int requiredDirectionSamples = 2;
+
+    private float directionTimer;
+    private float positionTimer;
+
     private List<PositionSample> positionSamples = new List<PositionSample>();
 
     public float TotalDistance => totalDistance;
@@ -43,6 +49,8 @@ public class PlayerBehaviourTracker : MonoBehaviour
     void Awake()
     {
         lastPosition = transform.position;
+        lastSamplePosition = transform.position; 
+
         controller = GetComponent<CharacterController>();
         wasGrounded = controller.isGrounded;
     }
@@ -65,56 +73,40 @@ public class PlayerBehaviourTracker : MonoBehaviour
 
         lastPosition = transform.position;
 
-        // Detect direction changes
-        float horizontal = Input.GetAxisRaw("Horizontal");
-        float vertical = Input.GetAxisRaw("Vertical");
+        // Check movement direction
+        directionTimer += deltaTime;
 
-        Vector3 currentInputDirection = new Vector3(horizontal, 0f, vertical).normalized;
-
-        if (currentInputDirection != Vector3.zero)
+        if(directionTimer >= directionSampleInterval)
         {
-            if (pendingDirection == Vector3.zero || Vector3.Dot(pendingDirection, currentInputDirection) < 0.999f)
+            Vector3 movement = transform.position - lastSamplePosition;
+            movement.y = 0f;
+
+            if(movement.magnitude >= minDirectionSampleDistance)
             {
-                pendingDirection = currentInputDirection;
-                directionChangeTimer = 0f;
+                CheckMovementDirection(movement.normalized);
             }
             else
             {
-                directionChangeTimer += deltaTime;
-
-                if(directionChangeTimer >= directionStabilityTime)
-                {
-                    if (lastInputDirection != Vector3.zero && Vector3.Dot(lastInputDirection, pendingDirection) < Mathf.Cos(minDirectionChangeAngle * Mathf.Deg2Rad))
-                    {
-                        directionChanges++;
-                    }
-
-                    lastInputDirection = pendingDirection;
-                    directionChangeTimer = 0f;
-                }
+                candidateSamples = 0;
             }
-        }
-        else
-        {
-            pendingDirection = Vector3.zero;
-            directionChangeTimer = 0f;
+
+            lastSamplePosition = transform.position;
+            directionTimer = 0f;
         }
 
         // Record player position
-        sampleTimer += deltaTime;
+        positionTimer += deltaTime;
 
-        if(sampleTimer >= sampleInterval)
+        if(positionTimer >= sampleInterval)
         {
             PositionSample sample = new PositionSample();
-
             sample.timestamp = Time.time;
             sample.position = transform.position;
 
             positionSamples.Add(sample);
-
-            sampleTimer = 0f;
+            positionTimer = 0f;
         }
-
+        
         // Track player jumps
         bool isGrounded = controller.isGrounded;
 
@@ -129,6 +121,44 @@ public class PlayerBehaviourTracker : MonoBehaviour
         }
 
         wasGrounded = isGrounded;
+    }
+
+    private void CheckMovementDirection(Vector3 currentDirection)
+    {
+        // Set the first direction
+        if(referenceDirection == Vector3.zero)
+        {
+            referenceDirection = currentDirection;
+            return;
+        }
+
+        float angle = Vector3.Angle(referenceDirection, currentDirection);
+
+        // Ignore small direction changes
+        if(angle < minDirectionChangeAngle)
+        {
+            candidateSamples = 0;
+            return;
+        }
+
+        // Check if the new direction is consistent
+        if(candidateSamples == 0 || Vector3.Angle(candidateDirection, currentDirection) > maxCandidateAngle)
+        {
+            candidateDirection = currentDirection;
+            candidateSamples = 1;
+            return;
+        }
+
+        candidateDirection = (candidateDirection + currentDirection).normalized;
+        candidateSamples++;
+
+        // Confirm the change after two consistent samples
+        if(candidateSamples >= requiredDirectionSamples)
+        {
+            directionChanges++;
+            referenceDirection = candidateDirection;
+            candidateSamples = 0;
+        }
     }
 
     public PlayerBehaviourData GetBehaviourData()

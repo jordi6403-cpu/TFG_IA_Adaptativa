@@ -381,6 +381,8 @@ MonoBehaviour:
   sampleInterval: 0.5
   directionStabilityTime: 0.15
   minDirectionChangeAngle: 60
+  minDirectionSampleDistance: 0.05
+  maxCandidateAngle: 30
 --- !u!114 &219679456
 MonoBehaviour:
   m_ObjectHideFlags: 0
