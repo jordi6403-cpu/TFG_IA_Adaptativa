@@ -383,6 +383,10 @@ MonoBehaviour:
   minDirectionChangeAngle: 60
   minDirectionSampleDistance: 0.05
   maxCandidateAngle: 30
+  recentMovementSampleInterval: 0.25
+  recentMovementDuration: 2
+  movementThreshold: 0.1
+  recentDirectionDuration: 3
 --- !u!114 &219679456
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1107,6 +1111,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDetector
   player: {fileID: 219679452}
   detectionRange: 5
+  closeDistanceThreshold: 2.5
 --- !u!114 &2088744936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1119,8 +1124,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2baaef99f970e7243ab019c1e7145afc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDecisionController
+  minimumMovementSpeed: 0.2
+  activeMovementSpeed: 2
+  approachSpeedThreshold: 1.5
+  pressureDurationThreshold: 2
+  minEnemyDistance: 1.5
+  baselineRetreatMinDistance: 0.75
+  decisionUpdateInterval: 0.25
+  minDecisionTime: 0.75
   aiConfiguration: 1
-  jumpThreshold: 3
 --- !u!114 &2088744937
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1147,8 +1159,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   player: {fileID: 219679452}
   moveSpeed: 2
+  flankSpeed: 3.5
+  evasiveSpeed: 4
   rotationSpeed: 8
   stoppingDistance: 1.5
+  flankDistance: 2.5
+  desiredDistance: 3.5
+  distanceTolerance: 0.5
+  retreatDistance: 3.5
 --- !u!143 &2088744939
 CharacterController:
   m_ObjectHideFlags: 0

@@ -23,6 +23,7 @@ public class PlayerBehaviourTracker : MonoBehaviour
     private Vector3 lastSamplePosition;
     private CharacterController controller;
 
+    [Header("Direction Tracking")]
     [SerializeField] private float directionSampleInterval = 0.15f;
     [SerializeField] private float minDirectionChangeAngle = 60f;
     [SerializeField] private float minDirectionSampleDistance = 0.05f;
@@ -39,12 +40,34 @@ public class PlayerBehaviourTracker : MonoBehaviour
 
     private List<PositionSample> positionSamples = new List<PositionSample>();
 
+    [Header("Recent Movement")]
+    [SerializeField] private float recentMovementSampleInterval = 0.25f;
+    [SerializeField] private float recentMovementDuration = 1f;
+    [SerializeField] private float movementThreshold = 0.1f;
+
+    private float recentMovementTimer;
+    private List<PositionSample> recentPositionSamples = new List<PositionSample>();
+
+    private float recentSpeed;
+    private Vector3 recentDirection;
+
+    [Header("Recent Direction Changes")]
+    [SerializeField] private float recentDirectionDuration = 3f;
+
+    private int recentDirectionChanges;
+    private List<float> recentDirectionChangeTimes = new List<float>();
+
     public float TotalDistance => totalDistance;
     public float MovementTime => movementTime;
     public int DirectionChanges => directionChanges;
+    public int RecentDirectionChanges => recentDirectionChanges;
     public int JumpCount => jumpCount;
     public float AirborneTime => airborneTime;
     public IReadOnlyList<PositionSample> PositionSamples => positionSamples;
+
+    public float RecentSpeed => recentSpeed;
+    public Vector3 RecentDirection => recentDirection;
+    public bool IsMoving => recentSpeed >= movementThreshold;
 
     void Awake()
     {
@@ -94,6 +117,9 @@ public class PlayerBehaviourTracker : MonoBehaviour
             directionTimer = 0f;
         }
 
+        // Update recent direction changes
+        UpdateRecentDirectionChanges();
+
         // Record player position
         positionTimer += deltaTime;
 
@@ -105,6 +131,15 @@ public class PlayerBehaviourTracker : MonoBehaviour
 
             positionSamples.Add(sample);
             positionTimer = 0f;
+        }
+
+        // Update recent movement information
+        recentMovementTimer += deltaTime;
+
+        if(recentMovementTimer >= recentMovementSampleInterval)
+        {
+            UpdateRecentMovement();
+            recentMovementTimer = 0f;
         }
         
         // Track player jumps
@@ -121,6 +156,54 @@ public class PlayerBehaviourTracker : MonoBehaviour
         }
 
         wasGrounded = isGrounded;
+    }
+
+    private void UpdateRecentMovement()
+    {
+        PositionSample sample = new PositionSample();
+        sample.timestamp = Time.time;
+        sample.position = transform.position;
+
+        recentPositionSamples.Add(sample);
+
+        // Remove old position samples
+        while(recentPositionSamples.Count > 0 && Time.time - recentPositionSamples[0].timestamp > recentMovementDuration)
+        {
+            recentPositionSamples.RemoveAt(0);
+        }
+
+        if(recentPositionSamples.Count < 2)
+        {
+            recentSpeed = 0f;
+            recentDirection = Vector3.zero;
+            return;
+        }
+
+        PositionSample first = recentPositionSamples[0];
+        PositionSample latest = recentPositionSamples[recentPositionSamples.Count - 1];
+
+        float elapsedTime = latest.timestamp - first.timestamp;
+
+        if(elapsedTime <= 0f)
+        {
+            return;
+        }
+
+        Vector3 displacement = latest.position - first.position;
+        displacement.y = 0f;
+
+        recentSpeed = displacement.magnitude / elapsedTime;
+        recentDirection = displacement.normalized;
+    }
+
+    private void UpdateRecentDirectionChanges()
+    {
+        while(recentDirectionChangeTimes.Count > 0 && Time.time - recentDirectionChangeTimes[0] > recentDirectionDuration)
+        {
+            recentDirectionChangeTimes.RemoveAt(0);
+        }
+
+        recentDirectionChanges = recentDirectionChangeTimes.Count;
     }
 
     private void CheckMovementDirection(Vector3 currentDirection)
@@ -156,6 +239,8 @@ public class PlayerBehaviourTracker : MonoBehaviour
         if(candidateSamples >= requiredDirectionSamples)
         {
             directionChanges++;
+            recentDirectionChangeTimes.Add(Time.time);
+
             referenceDirection = candidateDirection;
             candidateSamples = 0;
         }
@@ -163,7 +248,7 @@ public class PlayerBehaviourTracker : MonoBehaviour
 
     public PlayerBehaviourData GetBehaviourData()
     {
-        return new PlayerBehaviourData(totalDistance, movementTime, directionChanges, jumpCount, airborneTime, positionSamples.Count);
+        return new PlayerBehaviourData(totalDistance, movementTime, directionChanges, recentDirectionChanges, jumpCount, airborneTime, positionSamples.Count, recentSpeed, recentDirection, IsMoving);
     }
 
     private void OnDisable()
@@ -175,5 +260,7 @@ public class PlayerBehaviourTracker : MonoBehaviour
         Debug.Log($"Position samples: {positionSamples.Count}");
         Debug.Log($"Jump count: {jumpCount}");
         Debug.Log($"Airborne time: {airborneTime:F2} seconds");
+        Debug.Log($"Recent speed: {recentSpeed:F2}");
+        Debug.Log($"Recent direction: {recentDirection}");
     }
 }
