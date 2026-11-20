@@ -113,9 +113,12 @@ public class EnemyDecisionController : MonoBehaviour
             // Baseline: decisions based only on environmental information
             float baselineRetreatFactor = 1f - Mathf.InverseLerp(baselineRetreatMinDistance, minEnemyDistance, distance);
 
-            directChaseScore = 1f - baselineRetreatFactor;
+            directChaseScore = Mathf.InverseLerp(closeDistance, detectionRange, distance);
+
+            float distancePosition = Mathf.InverseLerp(minEnemyDistance, closeDistance, distance);
+            keepDistanceScore = 1f - Mathf.Abs(distancePosition - 0.5f) * 2f; 
+
             flankScore = 0f;
-            keepDistanceScore = 0f;
             retreatScore = baselineRetreatFactor;
         }
         else
@@ -219,7 +222,7 @@ public class EnemyDecisionController : MonoBehaviour
         {
             PlayerBehaviourData playerData = enemyDetector.GetPlayerBehaviourData();
 
-            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), playerData);
+            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), playerData, directChaseScore, flankScore, keepDistanceScore, retreatScore);
         }
 
         Debug.Log($"Enemy tactical decision: {currentDecision}");

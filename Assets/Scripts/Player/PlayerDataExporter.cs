@@ -27,9 +27,7 @@ public class PlayerDataExporter : MonoBehaviour
             return;
         }
 
-        dataExported = true;
-
-        string folderPath = Path.Combine(Application.dataPath, "Data", "Player");
+        string folderPath = Path.Combine(Application.persistentDataPath, "Data", "Player");
         Directory.CreateDirectory(folderPath);
 
         string sessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss");
@@ -66,6 +64,8 @@ public class PlayerDataExporter : MonoBehaviour
         {
             File.WriteAllText(summaryPath, summary.ToString());
             File.WriteAllText(positionsPath, positions.ToString());
+
+            dataExported = true;
 
             Debug.Log("Player data exported");
             Debug.Log($"Session summary: {summaryPath}");

@@ -12,23 +12,39 @@ public class EnemyDecisionLogger : MonoBehaviour
         public float timestamp;
         public string configuration;
         public string decision;
+
+        public float directChaseScore;
+        public float flankScore;
+        public float keepDistanceScore;
+        public float retreatScore;
+
+        public float playerRecentSpeed;
         public int playerJumpCount;
         public int playerDirectionChanges;
+        public int playerRecentDirectionChanges;
         public float playerAirborneTime;
     }
 
     private List<DecisionRecord> decisionRecords = new List<DecisionRecord>();
     private bool dataExported;
 
-    public void RecordDecision(string configuration, string decision, PlayerBehaviourData playerData)
+    public void RecordDecision(string configuration, string decision, PlayerBehaviourData playerData, float directChaseScore, float flankScore, float keepDistanceScore, float retreatScore)
     {
         DecisionRecord record = new DecisionRecord();
 
         record.timestamp = Time.time;
         record.configuration = configuration;
         record.decision = decision;
+
+        record.directChaseScore = directChaseScore;
+        record.flankScore = flankScore;
+        record.keepDistanceScore = keepDistanceScore;
+        record.retreatScore = retreatScore;
+
+        record.playerRecentSpeed = playerData.RecentSpeed;
         record.playerJumpCount = playerData.JumpCount;
         record.playerDirectionChanges = playerData.DirectionChanges;
+        record.playerRecentDirectionChanges = playerData.RecentDirectionChanges;
         record.playerAirborneTime = playerData.AirborneTime;
 
         decisionRecords.Add(record);
@@ -48,7 +64,7 @@ public class EnemyDecisionLogger : MonoBehaviour
             return;
         }
 
-        string folderPath = Path.Combine(Application.dataPath, "Data", "Enemy");
+        string folderPath = Path.Combine(Application.persistentDataPath, "Data", "Enemy");
         Directory.CreateDirectory(folderPath);
 
         string sessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss");
@@ -58,15 +74,21 @@ public class EnemyDecisionLogger : MonoBehaviour
 
         // Export session decisions
         StringBuilder csv = new StringBuilder();
-        csv.AppendLine("Timestamp,Configuration,Decision,PlayerJumpCount,PlayerDirectionChanges,PlayerAirborneTime");
+        csv.AppendLine("Timestamp,Configuration,Decision,DirectChaseScore,FlankScore,KeepDistanceScore,RetreatScore,PlayerRecentSpeed,PlayerJumpCount,PlayerDirectionChanges,PlayerRecentDirectionChanges,PlayerAirborneTime");
 
         foreach (DecisionRecord record in decisionRecords)
         {
             csv.AppendLine($"{record.timestamp.ToString("F2", culture)}," +
                            $"{record.configuration}," +
                            $"{record.decision}," +
+                           $"{record.directChaseScore.ToString("F2", culture)}," +
+                           $"{record.flankScore.ToString("F2", culture)}," +
+                           $"{record.keepDistanceScore.ToString("F2", culture)}," +
+                           $"{record.retreatScore.ToString("F2", culture)}," +
+                           $"{record.playerRecentSpeed.ToString("F2", culture)}," +
                            $"{record.playerJumpCount}," +
                            $"{record.playerDirectionChanges}," +
+                           $"{record.playerRecentDirectionChanges}," +
                            $"{record.playerAirborneTime.ToString("F2", culture)}");
         }
 

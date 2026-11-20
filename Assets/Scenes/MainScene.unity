@@ -456,18 +456,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'AI MONITOR
-
-    Configuration:
-
-    Enemy state:
-
-    Tactical decision:
-
-    Player
-    jumps:
-
-    Direction changes:'
+  m_text: "AI MONITOR\nConfiguration:\nEnemy state:\nTactical decision:\n\nPLAYER
+    BEHAVIOUR\r\nRecent speed:\nPlayer jumps:\r\nDirection changes:\nRecent direction
+    changes:  \r\nAirborne time: \r\n\nUTILITY SCORES\r\nDirect Chase: \nFlank: \nKeep
+    Distance: \nRetreat: "
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1112,6 +1104,7 @@ MonoBehaviour:
   player: {fileID: 219679452}
   detectionRange: 5
   closeDistanceThreshold: 2.5
+  maxClosePressureTime: 3
 --- !u!114 &2088744936
 MonoBehaviour:
   m_ObjectHideFlags: 0
