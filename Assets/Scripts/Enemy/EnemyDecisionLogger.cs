@@ -12,6 +12,7 @@ public class EnemyDecisionLogger : MonoBehaviour
         public float timestamp;
         public string configuration;
         public string decision;
+        public float playerDistance;
 
         public float directChaseScore;
         public float flankScore;
@@ -28,13 +29,14 @@ public class EnemyDecisionLogger : MonoBehaviour
     private List<DecisionRecord> decisionRecords = new List<DecisionRecord>();
     private bool dataExported;
 
-    public void RecordDecision(string configuration, string decision, PlayerBehaviourData playerData, float directChaseScore, float flankScore, float keepDistanceScore, float retreatScore)
+    public void RecordDecision(string configuration, string decision, float playerDistance, PlayerBehaviourData playerData, float directChaseScore, float flankScore, float keepDistanceScore, float retreatScore)
     {
         DecisionRecord record = new DecisionRecord();
 
         record.timestamp = Time.time;
         record.configuration = configuration;
         record.decision = decision;
+        record.playerDistance = playerDistance;
 
         record.directChaseScore = directChaseScore;
         record.flankScore = flankScore;
@@ -74,13 +76,14 @@ public class EnemyDecisionLogger : MonoBehaviour
 
         // Export session decisions
         StringBuilder csv = new StringBuilder();
-        csv.AppendLine("Timestamp,Configuration,Decision,DirectChaseScore,FlankScore,KeepDistanceScore,RetreatScore,PlayerRecentSpeed,PlayerJumpCount,PlayerDirectionChanges,PlayerRecentDirectionChanges,PlayerAirborneTime");
+        csv.AppendLine("Timestamp,Configuration,Decision,PlayerDistance,DirectChaseScore,FlankScore,KeepDistanceScore,RetreatScore,PlayerRecentSpeed,PlayerJumpCount,PlayerDirectionChanges,PlayerRecentDirectionChanges,PlayerAirborneTime");
 
         foreach (DecisionRecord record in decisionRecords)
         {
             csv.AppendLine($"{record.timestamp.ToString("F2", culture)}," +
                            $"{record.configuration}," +
                            $"{record.decision}," +
+                           $"{record.playerDistance.ToString("F2", culture)}," +
                            $"{record.directChaseScore.ToString("F2", culture)}," +
                            $"{record.flankScore.ToString("F2", culture)}," +
                            $"{record.keepDistanceScore.ToString("F2", culture)}," +

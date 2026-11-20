@@ -198,7 +198,7 @@ public class EnemyDecisionController : MonoBehaviour
 
         if (decisionLogger != null)
         {
-            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), playerData, directChaseScore, flankScore, keepDistanceScore, retreatScore);
+            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), distance, playerData, directChaseScore, flankScore, keepDistanceScore, retreatScore);
         }
     }
 

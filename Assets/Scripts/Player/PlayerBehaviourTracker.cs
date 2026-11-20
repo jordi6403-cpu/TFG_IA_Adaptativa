@@ -192,7 +192,16 @@ public class PlayerBehaviourTracker : MonoBehaviour
         Vector3 displacement = latest.position - first.position;
         displacement.y = 0f;
 
-        recentSpeed = displacement.magnitude / elapsedTime;
+        float pathLength = 0f;
+
+        for (int i = 1; i < recentPositionSamples.Count; i++)
+        {
+            Vector3 step = recentPositionSamples[i].position - recentPositionSamples[i - 1].position;
+            step.y = 0f;
+            pathLength += step.magnitude;
+        }
+
+        recentSpeed = pathLength / elapsedTime;
         recentDirection = displacement.normalized;
     }
 
