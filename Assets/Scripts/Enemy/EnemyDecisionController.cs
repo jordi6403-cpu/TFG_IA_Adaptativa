@@ -195,6 +195,11 @@ public class EnemyDecisionController : MonoBehaviour
         }
 
         ChangeTacticalDecision(bestDecision);
+
+        if (decisionLogger != null)
+        {
+            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), playerData, directChaseScore, flankScore, keepDistanceScore, retreatScore);
+        }
     }
 
     private void ChangeState(EnemyState newState)
@@ -217,13 +222,6 @@ public class EnemyDecisionController : MonoBehaviour
 
         currentDecision = newDecision;
         decisionStartTime = Time.time;
-
-        if(decisionLogger != null && newDecision != EnemyTacticalDecision.None)
-        {
-            PlayerBehaviourData playerData = enemyDetector.GetPlayerBehaviourData();
-
-            decisionLogger.RecordDecision(aiConfiguration.ToString(), currentDecision.ToString(), playerData, directChaseScore, flankScore, keepDistanceScore, retreatScore);
-        }
 
         Debug.Log($"Enemy tactical decision: {currentDecision}");
     }
