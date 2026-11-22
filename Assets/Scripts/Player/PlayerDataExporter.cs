@@ -27,10 +27,10 @@ public class PlayerDataExporter : MonoBehaviour
             return;
         }
 
-        string folderPath = Path.Combine(Application.persistentDataPath, "Data", "Player");
+        string folderPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Data", "Player"));
         Directory.CreateDirectory(folderPath);
 
-        string sessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+        string sessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");
 
         string summaryPath = Path.Combine(folderPath, $"SessionSummary_{sessionId}.csv");
         string positionsPath = Path.Combine(folderPath, $"PositionSamples_{sessionId}.csv");

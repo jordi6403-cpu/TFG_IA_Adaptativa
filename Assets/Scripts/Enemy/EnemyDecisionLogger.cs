@@ -66,10 +66,10 @@ public class EnemyDecisionLogger : MonoBehaviour
             return;
         }
 
-        string folderPath = Path.Combine(Application.persistentDataPath, "Data", "Enemy");
+        string folderPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Data", "Enemy"));
         Directory.CreateDirectory(folderPath);
 
-        string sessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+        string sessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");
         string filePath = Path.Combine(folderPath, $"EnemyDecisions_{sessionId}.csv");
 
         CultureInfo culture = CultureInfo.InvariantCulture;

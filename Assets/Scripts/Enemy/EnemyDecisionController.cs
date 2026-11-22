@@ -58,9 +58,16 @@ public class EnemyDecisionController : MonoBehaviour
     public float RetreatScore => retreatScore;
 
     [SerializeField] private AIConfiguration aiConfiguration = AIConfiguration.Adaptive;
+    private static bool hasSelectedConfiguration;
+    private static AIConfiguration selectedConfiguration;
 
     void Awake()
     {
+        if(hasSelectedConfiguration)
+        {
+            aiConfiguration = selectedConfiguration;
+        }
+
         enemyDetector = GetComponent<EnemyDetector>();
         decisionLogger = GetComponent<EnemyDecisionLogger>();
     }
@@ -224,5 +231,18 @@ public class EnemyDecisionController : MonoBehaviour
         decisionStartTime = Time.time;
 
         Debug.Log($"Enemy tactical decision: {currentDecision}");
+    }
+
+    public void SetAIConfiguration(AIConfiguration newConfiguration)
+    {
+        if(aiConfiguration == newConfiguration)
+        {
+            return;
+        }
+
+        selectedConfiguration = newConfiguration;
+        hasSelectedConfiguration = true;
+
+        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
     }
 }
