@@ -12549,7 +12549,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDetector
   player: {fileID: 219679452}
-  detectionRange: 5
+  detectionRange: 25
   closeDistanceThreshold: 2.5
   maxClosePressureTime: 3
 --- !u!114 &2088744936
@@ -12572,7 +12572,7 @@ MonoBehaviour:
   baselineRetreatMinDistance: 0.75
   decisionUpdateInterval: 0.25
   minDecisionTime: 0.75
-  aiConfiguration: 1
+  aiConfiguration: 0
 --- !u!114 &2088744937
 MonoBehaviour:
   m_ObjectHideFlags: 0

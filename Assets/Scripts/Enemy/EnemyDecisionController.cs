@@ -118,15 +118,13 @@ public class EnemyDecisionController : MonoBehaviour
         if (aiConfiguration == AIConfiguration.Baseline)
         {
             // Baseline: decisions based only on environmental information
-            float baselineRetreatFactor = 1f - Mathf.InverseLerp(baselineRetreatMinDistance, minEnemyDistance, distance);
-
             directChaseScore = Mathf.InverseLerp(closeDistance, detectionRange, distance);
 
             float distancePosition = Mathf.InverseLerp(minEnemyDistance, closeDistance, distance);
-            keepDistanceScore = 1f - Mathf.Abs(distancePosition - 0.5f) * 2f; 
+            keepDistanceScore = 1f - Mathf.Abs(distancePosition - 0.5f) * 2f;
 
-            flankScore = 0f;
-            retreatScore = baselineRetreatFactor;
+            flankScore = 1f - Mathf.Abs(distanceFactor - 0.5f) * 2f;
+            retreatScore = 1f - Mathf.InverseLerp(baselineRetreatMinDistance, minEnemyDistance, distance);
         }
         else
         {
