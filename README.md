@@ -18,9 +18,9 @@ The project investigates whether incorporating behavioural information allows an
 
 ## Project Status
 
-**PEC3 — Alpha implemented and tested.**
+**Final version (Gold Master).**
 
-The current prototype includes player behaviour tracking, enemy detection, tactical decision-making using Utility AI, experimental data logging, and an in-game selector for switching between AI configurations.
+The final prototype includes player behaviour tracking, enemy detection, tactical decision-making using Utility AI, experimental data logging, and an in-game selector for switching between AI configurations.
 
 ### Player Behaviour Tracking
 
@@ -66,9 +66,7 @@ Data includes player behaviour metrics, position samples, enemy tactical decisio
 
 ## Repository Structure
 
-- `Assets/Art/` — Art resources.
 - `Assets/Materials/` — Materials.
-- `Assets/Prefabs/` — Reusable game objects.
 - `Assets/Scenes/` — Unity scenes.
 - `Assets/Scripts/Player/` — Player movement, behaviour tracking and data export.
 - `Assets/Scripts/Enemy/` — Enemy detection, tactical decision-making, movement and decision logging.
